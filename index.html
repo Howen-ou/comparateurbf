@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html>
+<head>  
+  <title>Compârateur BF</title>  
+  <link rel="icon" type="image/x-icon" href="images\shopping cart.png">  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+  <meta name="description" content="Comparateur de prix au Burkina Faso : trouvez le meilleur prix pour vos produits alimentaires, électroniques et ménagers.">
+  <meta charset="UTF-8">
+  <style>
+    body {
+      background-color: rgb(255, 255, 255);
+      margin: 0;
+      padding: 0;
+      font-family: 'Lucida Sans', Verdana, sans-serif;
+    }
+    .header-titre {
+      background-color: rgb(47, 43, 157);
+      padding: 10px;
+      text-align: center;
+      color: white;
+    }
+    nav {
+      background-color: aliceblue;
+      text-align: center;
+      padding: 9px;
+      border-radius: 10px;
+    }
+    nav a {
+      color: black;
+      margin: 0 10px;
+      text-decoration: none;
+    }
+    nav a:hover {
+      text-decoration: underline;
+    }
+    .search-section, .category-filter {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: bold;
+      margin: 10px 0;
+      outline: none;
+    }
+    .market-section {
+      background-color: rgb(49, 44, 196);
+      width: 95%;
+      margin: 20px auto;
+      border-radius: 10px;
+      padding: 15px;
+    }
+    .markets {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    .markets div {
+      font-weight: bold;
+      margin: 8px;
+      padding: 10px;
+      border-radius: 15px;
+      background-color: white;
+      cursor: pointer;
+      text-align: center;
+    }
+    .markets div:hover {
+      transform: scale(1.10);
+      background-color: rgb(147, 153, 220);
+      transition: background-color 0.2s, transform 0.2s;
+      box-shadow: 3px 3px 2px;
+    }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      padding: 15px;
+    }
+    .product-items {
+      background-color: rgb(49, 44, 196);
+      text-align: center;
+      font-weight: bold;
+      border-radius: 10px;
+      padding: 25px;
+      color: white;
+    }
+    .product-items h2 {
+      margin-bottom: 15px;
+      font-size: 20px;
+    }
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: #f7f7f7;
+      color: black;
+    }
+    .price-row.best {
+      background: #e6f9ec;
+      font-weight: bold;
+      color: #007f2d;
+    }
+    
+    #no-results {
+      display: none;
+      text-align: center;
+      margin: 30px auto;
+      padding: 20px;
+      max-width: 400px;
+      border-radius: 10px;
+      background-color: #fce4e4;
+      color: #d8000c;
+      font-weight: bold;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .product-items[data-category="alimentaire"] { border-top: 4px solid #4caf50; }
+    .product-items[data-category="electronique"] { border-top: 4px solid #2196f3; }
+    .product-items[data-category="maison"] { border-top: 4px solid #ff9800; }
+
+  </style>
+</head>
+<body>
+  <header class="header-titre">
+    <h1>Comparateur BF</h1>
+    <nav>
+      <h1 style="text-align: center; color: black;">les prix des produits du BF en un seul endroit </h1>
+    </nav>
+  </header>
+
+  
+  <div style="padding: 15px;">
+    <input type="text" id="search" class="search-section" placeholder="Rechercher un produit...">
+    <select id="category" class="category-filter">
+      <option value="all">Toutes catégories</option>
+      <option value="alimentaire">Alimentaire</option>
+      <option value="electronique">Électronique</option>
+      <option value="maison">Maison</option>
+    </select>
+  </div>
+  <button onclick="filterProducts('all')" style="margin-top:10px;">🔄 Réinitialiser</button>
+
+
+  <!-- Liste des supermarchés -->
+  <section>
+    <div class="market-section">
+      <h3 style="text-align: center; color:white;">Liste des magasins</h3>
+      <div class="markets">
+        <div data-store="Bon samaritain">Le Bon samaritain</div>
+        <div data-store="Marina market">Marina market</div>
+        <div data-store="Fasogame">Faso game</div>
+        <div data-store="Orca">Orca déco</div>
+        <div data-store="SuperU">Super U</div>
+        <div data-store="Lisa Mall">Lisa Mall</div>
+        <div data-store="Lisa Market">Lisa Market</div>
+        <div data-store="Champy téllcom">Champy téllécom</div>
+        <div data-store="Champion">Champion</div>
+        <div data-store="City Market">City Market</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Produits -->
+  <section class="products-grid" id="product-list">
+    <div class="product-items" id="p1" data-category="alimentaire" data-stores="Bon samaritain,Marina market,SuperU">
+      <h2>Riz 5kg</h2>
+      <div class="price-row"><strong>Bon samaritain</strong> <span>4500 FCFA</span></div>
+      <div class="price-row"><strong>Marina market</strong> <span>4300 FCFA</span></div>
+      <div class="price-row"><strong>SuperU</strong> <span>4700 FCFA</span></div>
+    </div>
+
+    <!-- Huile -->
+    <div class="product-items" id="p2" data-category="alimentaire" data-stores="Marina market,SuperU,Champion">
+      <h2>Huile 1L</h2>
+      <div class="price-row"><strong>Marina market</strong> <span>1200 FCFA</span></div>
+      <div class="price-row"><strong>SuperU</strong> <span>1150 FCFA</span></div>
+      <div class="price-row"><strong>Champion</strong> <span>1250 FCFA</span></div>
+    </div>
+
+    <!-- Spaghetti -->
+    <div class="product-items" id="p3" data-category="alimentaire" data-stores="Bon samaritain,Lisa Market,SuperU">
+      <h2>Spaghetti 500g</h2>
+      <div class="price-row"><strong>Bon samaritain</strong> <span>800 FCFA</span></div>
+      <div class="price-row"><strong>Lisa Market</strong> <span>750 FCFA</span></div>
+      <div class="price-row"><strong>SuperU</strong> <span>770 FCFA</span></div>
+    </div>
+
+    <!-- Téléviseur -->
+    <div class="product-items" id="p4" data-category="electronique" data-stores="Marina market,SuperU,Fasogame">
+      <h2>Téléviseur 32''</h2>
+      <div class="price-row"><strong>Marina market</strong> <span>85000 FCFA</span></div>
+      <div class="price-row"><strong>SuperU</strong> <span>83000 FCFA</span></div>
+      <div class="price-row"><strong>Fasogame</strong> <span>87000 FCFA</span></div>
+    </div>
+
+    <!-- Smartphone -->
+    <div class="product-items" id="p5" data-category="electronique" data-stores="Champion,Marina market,SuperU">
+      <h2>Smartphone Samsung</h2>
+      <div class="price-row"><strong>Champion</strong> <span>150000 FCFA</span></div>
+      <div class="price-row"><strong>Marina market</strong> <span>148000 FCFA</span></div>
+      <div class="price-row"><strong>SuperU</strong> <span>152000 FCFA</span></div>
+    </div>
+
+    <!-- Ventilateur -->
+    <div class="product-items" id="p6" data-category="maison" data-stores="SuperU,Marina market,City Market">
+      <h2>Ventilateur</h2>
+      <div class="price-row"><strong>SuperU</strong> <span>18000 FCFA</span></div>
+      <div class="price-row"><strong>Marina market</strong> <span>17500 FCFA</span></div>
+      <div class="price-row"><strong>City Market</strong> <span>18500 FCFA</span></div>
+    </div>
+
+    <!-- Mixeur -->
+    <div class="product-items" id="p7" data-category="maison" data-stores="Lisa Mall,SuperU,Orca">
+      <h2>Mixeur électrique</h2>
+      <div class="price-row"><strong>Lisa Mall</strong> <span>20000 FCFA</span></div>
+      <div class="price-row"><strong>SuperU</strong> <span>21000 FCFA</span></div>
+      <div class="price-row"><strong>Orca</strong> <span>22000 FCFA</span></div>
+    </div>
+
+    <!-- Ordinateur -->
+    <div class="product-items" id="p8" data-category="electronique" data-stores="Fasogame,Lisa Mall,SuperU">
+      <h2>Ordinateur portable</h2>
+      <div class="price-row"><strong>Fasogame</strong> <span>350000 FCFA</span></div>
+      <div class="price-row"><strong>Lisa Mall</strong> <span>345000 FCFA</span></div>
+      <div class="price-row"><strong>SuperU</strong> <span>360000 FCFA</span></div>
+    </div>
+    <!-- Nouveaux produits -->
+
+<!-- Produits Le Bon Samaritain -->
+<div class="product-items" id="p9" data-category="alimentaire" data-stores="Bon samaritain,SuperU">
+  <h2>Farine 2kg</h2>
+  <div class="price-row"><strong>Bon samaritain</strong> <span>2200 FCFA</span></div>
+  <div class="price-row"><strong>SuperU</strong> <span>2300 FCFA</span></div>
+</div>
+
+<div class="product-items" id="p10" data-category="maison" data-stores="Bon samaritain,Lisa Mall">
+  <h2>Balai</h2>
+  <div class="price-row"><strong>Bon samaritain</strong> <span>1500 FCFA</span></div>
+  <div class="price-row"><strong>Lisa Mall</strong> <span>1600 FCFA</span></div>
+</div>
+
+<!-- Produit Orca  -->
+<div class="product-items" id="p11" data-category="maison" data-stores="Orca,SuperU">
+  <h2>Lampe de bureau</h2>
+  <div class="price-row"><strong>Orca</strong> <span>12000 FCFA</span></div>
+  <div class="price-row"><strong>SuperU</strong> <span>12500 FCFA</span></div>
+</div>
+
+<div class="product-items" id="p12" data-category="maison" data-stores="Orca,Lisa Mall">
+  <h2>Set de verres 6 pièces</h2>
+  <div class="price-row"><strong>Orca</strong> <span>8000 FCFA</span></div>
+  <div class="price-row"><strong>Lisa Mall</strong> <span>8500 FCFA</span></div>
+</div>
+
+<!-- Produit 5 Faso Game -->
+<div class="product-items" id="p13" data-category="electronique" data-stores="Fasogame,SuperU">
+  <h2>Manette de jeu</h2>
+  <div class="price-row"><strong>Fasogame</strong> <span>25000 FCFA</span></div>
+  <div class="price-row"><strong>SuperU</strong> <span>27000 FCFA</span></div>
+</div>
+
+<div class="product-items" id="p14" data-category="electronique" data-stores="Fasogame,Marina market">
+  <h2>Casque audio</h2>
+  <div class="price-row"><strong>Fasogame</strong> <span>18000 FCFA</span></div>
+  <div class="price-row"><strong>Marina market</strong> <span>18500 FCFA</span></div>
+</div>
+  </section>
+
+  
+  <div id="no-results">❌ Aucun produit trouvé</div>
+
+  <script>
+    // Mettre en avant le meilleur prix pour tous les produits
+    function highlightBestPrice() {
+      const products = document.querySelectorAll(".product-items");
+      products.forEach(product => {
+        const rows = Array.from(product.querySelectorAll(".price-row"));
+        let minRow = rows[0];
+        let minPrice = parseInt(rows[0].querySelector("span").textContent.replace(/\D/g, ""));
+        rows.forEach(row => {
+          const price = parseInt(row.querySelector("span").textContent.replace(/\D/g, ""));
+          if(price < minPrice){
+            minPrice = price;
+            minRow = row;
+          }
+        });
+        minRow.classList.add("best");
+        product.insertBefore(minRow, product.children[1]);
+      });
+    }
+    highlightBestPrice();
+
+    // Recherche & filtres combinés
+    function filterProducts(selectedStore = "all") {
+      const query = document.getElementById("search").value.toLowerCase().trim();
+      const category = document.getElementById("category").value;
+      const products = document.querySelectorAll(".product-items");
+      let anyVisible = false;
+
+      products.forEach(card => {
+        const title = card.querySelector("h2").textContent.toLowerCase();
+        const cardCategory = card.getAttribute("data-category");
+
+        // meilleur prix
+        const rows = Array.from(card.querySelectorAll(".price-row"));
+        let minPrice = Infinity;
+        let bestStore = "";
+        rows.forEach(row => {
+          const price = parseInt(row.querySelector("span").textContent.replace(/\D/g, ""));
+          const storeName = row.querySelector("strong").textContent.trim();
+          if(price < minPrice){
+            minPrice = price;
+            bestStore = storeName;
+          }
+        });
+
+        const matchesSearch = title.includes(query);
+        const matchesCategory = (category === "all" || category === cardCategory);
+        const matchesStore = (selectedStore === "all" || bestStore === selectedStore);
+
+        if (matchesSearch && matchesCategory && matchesStore) {
+          card.style.display = "block";
+          anyVisible = true;
+        } else {
+          card.style.display = "none";
+        }
+      });
+
+      document.getElementById("no-results").style.display = anyVisible ? "none" : "block";
+    }
+
+    // Events
+    document.getElementById("search").addEventListener("input", () => filterProducts());
+    document.getElementById("category").addEventListener("change", () => filterProducts());
+    document.querySelectorAll(".markets div").forEach(btn => {
+      btn.addEventListener("click", function() {
+        const store = this.getAttribute("data-store");
+        filterProducts(store);
+      });
+    });
+
+    // Filtrer par magasin si meilleur prix
+    function filterByBestPriceStore(selectedStore) {
+      const products = document.querySelectorAll(".product-items");
+      let anyVisible = false;
+
+      products.forEach(card => {
+        const rows = Array.from(card.querySelectorAll(".price-row"));
+        let minPrice = Infinity;
+        let bestStore = "";
+        rows.forEach(row => {
+          const price = parseInt(row.querySelector("span").textContent.replace(/\D/g, ""));
+          const storeName = row.querySelector("strong").textContent.trim();
+          if(price < minPrice){
+            minPrice = price;
+            bestStore = storeName;
+          }
+        });
+
+        if(bestStore === selectedStore){
+          card.style.display = "block";
+          anyVisible = true;
+        } else {
+          card.style.display = "none";
+        }
+      });
+
+      document.getElementById("no-results").style.display = anyVisible ? "none" : "block";
+    }
+
+    document.querySelectorAll(".markets div").forEach(btn => {
+      btn.addEventListener("click", function() {
+        const store = this.getAttribute("data-store");
+        filterByBestPriceStore(store);
+      });
+    });
+  </script>
+</body>
+</html>
